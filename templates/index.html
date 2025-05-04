@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+
+{% block title %}Nature Tracker - Home{% endblock %}
+
+{% block content %}
+<div class="jumbotron bg-dark text-white p-5 rounded">
+    <h1 class="display-4">Welcome to Nature Tracker</h1>
+    <p class="lead">Monitoring and tracking nature's health around the world.</p>
+    <hr class="my-4">
+    <p>Explore our tools to track different environmental metrics and stay informed about our planet's wellbeing.</p>
+    <a class="btn btn-primary btn-lg" href="/pollution" role="button">
+        Explore Pollution Data <i class="fas fa-arrow-right"></i>
+    </a>
+</div>
+
+<div class="row mt-5">
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title"><i class="fas fa-cloud"></i> Air Pollution</h5>
+                <p class="card-text">Track air quality and pollution levels in cities worldwide. Monitor PM2.5, PM10, Ozone, and other pollutants.</p>
+                <a href="/pollution" class="btn btn-outline-primary">View Air Data</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title"><i class="fas fa-water"></i> Water Pollution</h5>
+                <p class="card-text">Check water quality levels and pollution data from oceans, rivers, and lakes around the world.</p>
+                <a href="/pollution" class="btn btn-outline-primary">View Water Data</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title"><i class="fas fa-volume-up"></i> Noise Pollution</h5>
+                <p class="card-text">Discover noise pollution levels in urban environments and their impact on humans and wildlife.</p>
+                <a href="/pollution" class="btn btn-outline-primary">View Noise Data</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mt-5">
+    <h2>Why Monitor Pollution?</h2>
+    <p class="lead">Pollution affects all living beings on Earth. Monitoring pollution helps us:</p>
+    
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="d-flex mb-3">
+                <div class="me-3">
+                    <i class="fas fa-heartbeat text-danger fa-2x"></i>
+                </div>
+                <div>
+                    <h5>Protect Public Health</h5>
+                    <p>Understanding pollution levels helps citizens make informed decisions about outdoor activities and health precautions.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="d-flex mb-3">
+                <div class="me-3">
+                    <i class="fas fa-leaf text-success fa-2x"></i>
+                </div>
+                <div>
+                    <h5>Preserve Ecosystems</h5>
+                    <p>Monitoring helps identify threats to natural habitats and endangered species.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="d-flex mb-3">
+                <div class="me-3">
+                    <i class="fas fa-chart-line text-info fa-2x"></i>
+                </div>
+                <div>
+                    <h5>Track Progress</h5>
+                    <p>Regular monitoring allows us to assess the effectiveness of environmental policies and initiatives.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="d-flex mb-3">
+                <div class="me-3">
+                    <i class="fas fa-users text-warning fa-2x"></i>
+                </div>
+                <div>
+                    <h5>Raise Awareness</h5>
+                    <p>Transparent pollution data helps increase public awareness and drive community action.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

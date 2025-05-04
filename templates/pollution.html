@@ -1,0 +1,450 @@
+{% extends 'base.html' %}
+
+{% block title %}Pollution Tracker - Nature Tracker{% endblock %}
+
+{% block extra_head %}
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h1><i class="fas fa-cloud"></i> Pollution Tracker</h1>
+        <p class="lead">Monitor pollution levels in cities around the world</p>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Select a City</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label for="citySearch" class="form-label">Search for a city:</label>
+                    <div class="input-group">
+                        <input type="text" class="form-control" id="citySearch" placeholder="Enter city name...">
+                        <button class="btn btn-primary" id="searchBtn">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                    <div id="searchResults" class="mt-2"></div>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="citySelect" class="form-label">Or choose from popular cities:</label>
+                    <select class="form-select" id="citySelect">
+                        {% for city in cities %}
+                        <option value="{{ city.id }}" {% if selected_city and selected_city.id == city.id %}selected{% endif %}>
+                            {{ city.name }}, {{ city.country }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <button id="loadPollutionData" class="btn btn-success">
+                    <i class="fas fa-sync-alt"></i> Load Data
+                </button>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header">
+                <h5 class="mb-0">City Information</h5>
+            </div>
+            <div class="card-body">
+                {% if selected_city %}
+                <h3 id="cityName">{{ selected_city.name }}, {{ selected_city.country }}</h3>
+                <p>Latitude: <span id="cityLat">{{ selected_city.latitude }}</span></p>
+                <p>Longitude: <span id="cityLng">{{ selected_city.longitude }}</span></p>
+                
+                <div id="lastUpdated">
+                    {% if pollution_data %}
+                    <p class="text-muted">
+                        <i class="fas fa-clock"></i> Last updated: 
+                        <span id="updateTime">{{ pollution_data.timestamp.strftime('%Y-%m-%d %H:%M:%S UTC') }}</span>
+                    </p>
+                    <p class="text-muted">
+                        <i class="fas fa-database"></i> Data source: 
+                        <span id="dataSource">{{ pollution_data.source }}</span>
+                    </p>
+                    {% else %}
+                    <p class="text-muted">No pollution data available</p>
+                    {% endif %}
+                </div>
+                {% else %}
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle"></i> No city selected. Please select a city to view pollution data.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="pollutionDataContainer">
+    {% if selected_city and pollution_data %}
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Air Quality Index (AQI)</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="text-center">
+                                <div id="aqiGauge" class="gauge">
+                                    <div class="gauge-value">
+                                        <h1 id="aqiValue" class="display-4">{{ pollution_data.aqi|default('--') }}</h1>
+                                    </div>
+                                </div>
+                                <div id="aqiCategory" class="mt-2">
+                                    <!-- This will be filled by JavaScript -->
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-8">
+                            <div class="table-responsive">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>AQI Range</th>
+                                            <th>Category</th>
+                                            <th>Health Implications</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr class="bg-success text-white">
+                                            <td>0-50</td>
+                                            <td>Good</td>
+                                            <td>Air quality is satisfactory, and air pollution poses little or no risk.</td>
+                                        </tr>
+                                        <tr class="bg-info text-white">
+                                            <td>51-100</td>
+                                            <td>Moderate</td>
+                                            <td>Air quality is acceptable. However, there may be a risk for some people, particularly those who are unusually sensitive to air pollution.</td>
+                                        </tr>
+                                        <tr class="bg-warning text-dark">
+                                            <td>101-150</td>
+                                            <td>Unhealthy for Sensitive Groups</td>
+                                            <td>Members of sensitive groups may experience health effects. The general public is less likely to be affected.</td>
+                                        </tr>
+                                        <tr class="bg-danger text-white">
+                                            <td>151-200</td>
+                                            <td>Unhealthy</td>
+                                            <td>Everyone may begin to experience health effects; members of sensitive groups may experience more serious health effects.</td>
+                                        </tr>
+                                        <tr class="bg-dark text-white">
+                                            <td>201+</td>
+                                            <td>Very Unhealthy/Hazardous</td>
+                                            <td>Health warnings of emergency conditions. The entire population is more likely to be affected.</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Air Pollutants</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <canvas id="pollutantsChart" width="400" height="300"></canvas>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="table-responsive">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>Pollutant</th>
+                                            <th>Value</th>
+                                            <th>Description</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>PM2.5</td>
+                                            <td id="pm25Value">{{ pollution_data.pm25|default('--') }} µg/m³</td>
+                                            <td>Fine particulate matter less than 2.5 micrometers in diameter</td>
+                                        </tr>
+                                        <tr>
+                                            <td>PM10</td>
+                                            <td id="pm10Value">{{ pollution_data.pm10|default('--') }} µg/m³</td>
+                                            <td>Inhalable particles with diameters of 10 micrometers or smaller</td>
+                                        </tr>
+                                        <tr>
+                                            <td>O₃ (Ozone)</td>
+                                            <td id="o3Value">{{ pollution_data.o3|default('--') }} ppb</td>
+                                            <td>Ground-level ozone is a harmful air pollutant</td>
+                                        </tr>
+                                        <tr>
+                                            <td>NO₂</td>
+                                            <td id="no2Value">{{ pollution_data.no2|default('--') }} ppb</td>
+                                            <td>Nitrogen dioxide contributes to the formation of smog</td>
+                                        </tr>
+                                        <tr>
+                                            <td>SO₂</td>
+                                            <td id="so2Value">{{ pollution_data.so2|default('--') }} ppb</td>
+                                            <td>Sulfur dioxide is produced from burning fossil fuels</td>
+                                        </tr>
+                                        <tr>
+                                            <td>CO</td>
+                                            <td id="coValue">{{ pollution_data.co|default('--') }} ppm</td>
+                                            <td>Carbon monoxide is an odorless, colorless gas</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if pollution_data.water_quality %}
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Water Quality</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <canvas id="waterQualityChart" width="400" height="300"></canvas>
+                        </div>
+                        <div class="col-md-6">
+                            <p>Water quality index: <span id="waterQualityValue">{{ pollution_data.water_quality }}</span></p>
+                            <p>The water quality index is a composite measure that assesses the overall quality of water based on various parameters including pH, dissolved oxygen, turbidity, and presence of contaminants.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Water Quality</h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i> Water quality data is not available for this location.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    
+    {% if pollution_data.noise_level %}
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Noise Pollution</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <canvas id="noiseLevelChart" width="400" height="300"></canvas>
+                        </div>
+                        <div class="col-md-6">
+                            <p>Average noise level: <span id="noiseLevelValue">{{ pollution_data.noise_level }}</span> dB</p>
+                            <p>Noise pollution can have significant impacts on human health and wildlife. Prolonged exposure to noise levels above 85 dB can cause hearing damage.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Noise Pollution</h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i> Noise pollution data is not available for this location.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    
+    {% else %}
+    <div class="alert alert-info">
+        <i class="fas fa-info-circle"></i> Please select a city to view pollution data.
+    </div>
+    {% endif %}
+</div>
+
+<div class="row mt-5">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">About Pollution Tracking</h5>
+            </div>
+            <div class="card-body">
+                <p>The Pollution Tracker on Nature Tracker provides real-time and historical data on various types of pollution across cities worldwide. We collect data from reliable sources including government monitoring stations, air quality networks, and environmental agencies.</p>
+                
+                <h6>Types of Pollution Monitored:</h6>
+                <ul>
+                    <li><strong>Air Pollution:</strong> Includes measurements of particulate matter (PM2.5, PM10), ground-level ozone (O₃), nitrogen dioxide (NO₂), sulfur dioxide (SO₂), carbon monoxide (CO), and overall Air Quality Index (AQI).</li>
+                    <li><strong>Water Pollution:</strong> Where available, we provide water quality indices for major water bodies near urban centers.</li>
+                    <li><strong>Noise Pollution:</strong> In select cities, we track average noise levels in decibels (dB).</li>
+                </ul>
+                
+                <h6>Data Sources:</h6>
+                <p>Our pollution data is aggregated from various trusted sources, including:</p>
+                <ul>
+                    <li>World Air Quality Index Project (WAQI)</li>
+                    <li>Government environmental monitoring agencies</li>
+                    <li>OpenAQ</li>
+                    <li>Environmental Protection Agency (EPA)</li>
+                </ul>
+                
+                <p class="text-muted"><small>Note: Data availability varies by location. Some cities may have more comprehensive data than others.</small></p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/pollution_charts.js') }}"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize the AQI gauge and categorize it
+        {% if pollution_data and pollution_data.aqi %}
+        updateAQICategory({{ pollution_data.aqi }});
+        initializePollutantsChart({
+            pm25: {{ pollution_data.pm25|default('null') }},
+            pm10: {{ pollution_data.pm10|default('null') }},
+            o3: {{ pollution_data.o3|default('null') }},
+            no2: {{ pollution_data.no2|default('null') }},
+            so2: {{ pollution_data.so2|default('null') }},
+            co: {{ pollution_data.co|default('null') }}
+        });
+        {% endif %}
+        
+        // Handle city selection change
+        document.getElementById('citySelect').addEventListener('change', function() {
+            const cityId = this.value;
+            window.location.href = `/pollution?city_id=${cityId}`;
+        });
+        
+        // Handle load data button click
+        document.getElementById('loadPollutionData').addEventListener('click', function() {
+            const cityId = document.getElementById('citySelect').value;
+            fetchPollutionData(cityId);
+        });
+        
+        // Handle city search
+        document.getElementById('searchBtn').addEventListener('click', function() {
+            const query = document.getElementById('citySearch').value.trim();
+            if (query.length >= 2) {
+                searchCity(query);
+            }
+        });
+        
+        document.getElementById('citySearch').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                const query = this.value.trim();
+                if (query.length >= 2) {
+                    searchCity(query);
+                }
+            }
+        });
+    });
+    
+    function searchCity(query) {
+        fetch(`/api/search_city?q=${encodeURIComponent(query)}`)
+            .then(response => response.json())
+            .then(data => {
+                const resultsContainer = document.getElementById('searchResults');
+                resultsContainer.innerHTML = '';
+                
+                if (data.success && data.results.length > 0) {
+                    const resultsList = document.createElement('div');
+                    resultsList.className = 'list-group';
+                    
+                    data.results.forEach(city => {
+                        const item = document.createElement('a');
+                        item.className = 'list-group-item list-group-item-action';
+                        item.href = `/pollution?city_id=${city.id}`;
+                        item.textContent = `${city.name}, ${city.country}`;
+                        resultsList.appendChild(item);
+                    });
+                    
+                    resultsContainer.appendChild(resultsList);
+                } else {
+                    resultsContainer.innerHTML = `
+                        <div class="alert alert-warning">
+                            <i class="fas fa-exclamation-triangle"></i> No cities found matching "${query}"
+                        </div>
+                    `;
+                }
+            })
+            .catch(error => {
+                console.error('Error searching for cities:', error);
+                document.getElementById('searchResults').innerHTML = `
+                    <div class="alert alert-danger">
+                        <i class="fas fa-exclamation-circle"></i> An error occurred while searching
+                    </div>
+                `;
+            });
+    }
+    
+    function fetchPollutionData(cityId) {
+        const loadingAlert = `
+            <div class="alert alert-info">
+                <i class="fas fa-spinner fa-spin"></i> Loading pollution data...
+            </div>
+        `;
+        document.getElementById('pollutionDataContainer').innerHTML = loadingAlert;
+        
+        fetch(`/api/pollution/${cityId}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Redirect to refresh the page with updated data
+                    window.location.href = `/pollution?city_id=${cityId}`;
+                } else {
+                    document.getElementById('pollutionDataContainer').innerHTML = `
+                        <div class="alert alert-warning">
+                            <i class="fas fa-exclamation-triangle"></i> ${data.error}
+                        </div>
+                    `;
+                }
+            })
+            .catch(error => {
+                console.error('Error fetching pollution data:', error);
+                document.getElementById('pollutionDataContainer').innerHTML = `
+                    <div class="alert alert-danger">
+                        <i class="fas fa-exclamation-circle"></i> An error occurred while fetching pollution data
+                    </div>
+                `;
+            });
+    }
+</script>
+{% endblock %}
