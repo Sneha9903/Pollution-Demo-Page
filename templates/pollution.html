@@ -401,17 +401,45 @@
 <script src="{{ url_for('static', filename='js/pollution_charts.js') }}"></script>
 <script>
     document.addEventListener('DOMContentLoaded', function() {
-        // Initialize the AQI gauge and categorize it
-        {% if pollution_data and pollution_data.aqi %}
-        updateAQICategory({{ pollution_data.aqi }});
-        initializePollutantsChart({
-            pm25: {{ pollution_data.pm25|default('null') }},
-            pm10: {{ pollution_data.pm10|default('null') }},
-            o3: {{ pollution_data.o3|default('null') }},
-            no2: {{ pollution_data.no2|default('null') }},
-            so2: {{ pollution_data.so2|default('null') }},
-            co: {{ pollution_data.co|default('null') }}
+        // Initialize charts for pollution data
+        {% if pollution_data %}
+        // Water quality chart
+        {% if pollution_data.water_quality %}
+        initializeWaterQualityChart({{ pollution_data.water_quality }});
+        {% endif %}
+        
+        // Noise level chart
+        {% if pollution_data.noise_level %}
+        initializeNoiseLevelChart({{ pollution_data.noise_level }});
+        {% endif %}
+        
+        // Soil pollution chart
+        {% if pollution_data.soil_contamination %}
+        initializeSoilPollutionChart({
+            soil_contamination: {{ pollution_data.soil_contamination|default('null') }},
+            heavy_metals: {{ pollution_data.heavy_metals|default('null') }},
+            pesticides: {{ pollution_data.pesticides|default('null') }},
+            soil_ph: {{ pollution_data.soil_ph|default('null') }}
         });
+        {% endif %}
+        
+        // Light pollution chart
+        {% if pollution_data.light_pollution %}
+        initializeLightPollutionChart({
+            light_pollution: {{ pollution_data.light_pollution|default('null') }},
+            sky_glow: {{ pollution_data.sky_glow|default('null') }},
+            artificial_brightness: {{ pollution_data.artificial_brightness|default('null') }}
+        });
+        {% endif %}
+        
+        // Plastic pollution chart
+        {% if pollution_data.plastic_pollution %}
+        initializePlasticPollutionChart({
+            plastic_pollution: {{ pollution_data.plastic_pollution|default('null') }},
+            plastic_waste: {{ pollution_data.plastic_waste|default('null') }},
+            microplastics: {{ pollution_data.microplastics|default('null') }}
+        });
+        {% endif %}
         {% endif %}
         
         // Handle city selection change

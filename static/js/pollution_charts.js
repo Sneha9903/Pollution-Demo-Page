@@ -1,188 +1,63 @@
 /**
  * Pollution Charts JavaScript
- * Handles visualization of pollution data
+ * Handles visualization of pollution data for water, soil, noise, light, and plastic pollution
  */
 
 /**
- * Update the AQI category display based on AQI value
- * @param {number} aqi - Air Quality Index value
+ * Display Water Quality Index with color coding
+ * @param {number} waterQuality - Water quality index value (0-100)
  */
-function updateAQICategory(aqi) {
-    const aqiCategoryElement = document.getElementById('aqiCategory');
+function displayWaterQualityGauge(waterQuality) {
+    if (!waterQuality) return;
+    
+    const waterQualityGauge = document.getElementById('waterQualityGauge');
+    const waterQualityValue = document.getElementById('waterQualityValue');
+    const waterQualityCategory = document.getElementById('waterQualityCategory');
+    
     let category, color, icon;
     
-    if (aqi === null || aqi === undefined) {
-        category = 'Unknown';
-        color = 'secondary';
-        icon = 'question-circle';
-    } else if (aqi <= 50) {
-        category = 'Good';
+    if (waterQuality >= 80) {
+        category = 'Excellent';
         color = 'success';
         icon = 'check-circle';
-    } else if (aqi <= 100) {
-        category = 'Moderate';
+    } else if (waterQuality >= 60) {
+        category = 'Good';
         color = 'info';
         icon = 'info-circle';
-    } else if (aqi <= 150) {
-        category = 'Unhealthy for Sensitive Groups';
+    } else if (waterQuality >= 40) {
+        category = 'Fair';
         color = 'warning';
         icon = 'exclamation-circle';
-    } else if (aqi <= 200) {
-        category = 'Unhealthy';
+    } else if (waterQuality >= 20) {
+        category = 'Poor';
         color = 'danger';
         icon = 'times-circle';
-    } else if (aqi <= 300) {
-        category = 'Very Unhealthy';
+    } else {
+        category = 'Very Poor';
         color = 'dark';
         icon = 'skull';
-    } else {
-        category = 'Hazardous';
-        color = 'dark';
-        icon = 'biohazard';
     }
     
-    // Also update the AQI value element color
-    const aqiValueElement = document.getElementById('aqiValue');
-    if (aqiValueElement) {
-        aqiValueElement.className = `display-4 text-${color}`;
+    // Update the value element color
+    if (waterQualityValue) {
+        waterQualityValue.className = `display-4 text-${color}`;
     }
     
     // Update the category element
-    if (aqiCategoryElement) {
-        aqiCategoryElement.innerHTML = `
-            <h5 class="text-${color}">
-                <i class="fas fa-${icon}"></i> ${category}
-            </h5>
+    if (waterQualityCategory) {
+        waterQualityCategory.innerHTML = `
+            <span class="badge text-bg-${color}"><i class="fas fa-${icon}"></i> ${category}</span>
+            <span class="badge text-bg-primary">Water Quality Index</span>
         `;
     }
     
     // Update the gauge color
-    const aqiGauge = document.getElementById('aqiGauge');
-    if (aqiGauge) {
+    if (waterQualityGauge) {
         // Remove any existing color classes
-        aqiGauge.classList.remove('bg-success', 'bg-info', 'bg-warning', 'bg-danger', 'bg-dark', 'bg-secondary');
+        waterQualityGauge.classList.remove('bg-success', 'bg-info', 'bg-warning', 'bg-danger', 'bg-dark');
         // Add the new color class
-        aqiGauge.classList.add(`bg-${color}`);
+        waterQualityGauge.classList.add(`bg-${color}`);
     }
-}
-
-/**
- * Initialize the pollutants chart
- * @param {Object} data - Pollution data with pollutant values
- */
-function initializePollutantsChart(data) {
-    const ctx = document.getElementById('pollutantsChart').getContext('2d');
-    
-    // Filter out null values
-    const labels = [];
-    const values = [];
-    const colors = [];
-    
-    if (data.pm25) {
-        labels.push('PM2.5');
-        values.push(data.pm25);
-        colors.push('rgba(255, 99, 132, 0.7)');
-    }
-    
-    if (data.pm10) {
-        labels.push('PM10');
-        values.push(data.pm10);
-        colors.push('rgba(54, 162, 235, 0.7)');
-    }
-    
-    if (data.o3) {
-        labels.push('O₃');
-        values.push(data.o3);
-        colors.push('rgba(255, 206, 86, 0.7)');
-    }
-    
-    if (data.no2) {
-        labels.push('NO₂');
-        values.push(data.no2);
-        colors.push('rgba(75, 192, 192, 0.7)');
-    }
-    
-    if (data.so2) {
-        labels.push('SO₂');
-        values.push(data.so2);
-        colors.push('rgba(153, 102, 255, 0.7)');
-    }
-    
-    if (data.co) {
-        labels.push('CO');
-        values.push(data.co);
-        colors.push('rgba(255, 159, 64, 0.7)');
-    }
-    
-    if (labels.length === 0) {
-        // No data available
-        document.getElementById('pollutantsChart').parentNode.innerHTML = `
-            <div class="alert alert-info">
-                <i class="fas fa-info-circle"></i> No pollutant data available for this location.
-            </div>
-        `;
-        return;
-    }
-    
-    new Chart(ctx, {
-        type: 'bar',
-        data: {
-            labels: labels,
-            datasets: [{
-                label: 'Pollutant Levels',
-                data: values,
-                backgroundColor: colors,
-                borderColor: colors.map(color => color.replace('0.7', '1')),
-                borderWidth: 1
-            }]
-        },
-        options: {
-            responsive: true,
-            scales: {
-                y: {
-                    beginAtZero: true,
-                    title: {
-                        display: true,
-                        text: 'Concentration'
-                    }
-                }
-            },
-            plugins: {
-                legend: {
-                    display: false
-                },
-                tooltip: {
-                    callbacks: {
-                        label: function(context) {
-                            const label = context.dataset.label || '';
-                            const value = context.raw;
-                            let unit = '';
-                            
-                            // Assign appropriate units based on pollutant
-                            switch (context.label) {
-                                case 'PM2.5':
-                                case 'PM10':
-                                    unit = 'µg/m³';
-                                    break;
-                                case 'O₃':
-                                case 'NO₂':
-                                case 'SO₂':
-                                    unit = 'ppb';
-                                    break;
-                                case 'CO':
-                                    unit = 'ppm';
-                                    break;
-                                default:
-                                    unit = '';
-                            }
-                            
-                            return `${label}: ${value} ${unit}`;
-                        }
-                    }
-                }
-            }
-        }
-    });
 }
 
 /**
@@ -192,7 +67,14 @@ function initializePollutantsChart(data) {
 function initializeWaterQualityChart(waterQuality) {
     if (!waterQuality) return;
     
-    const ctx = document.getElementById('waterQualityChart').getContext('2d');
+    // First update the gauge
+    displayWaterQualityGauge(waterQuality);
+    
+    // If there's a canvas for the chart, initialize it
+    const chartElement = document.getElementById('waterQualityChart');
+    if (!chartElement) return;
+    
+    const ctx = chartElement.getContext('2d');
     
     new Chart(ctx, {
         type: 'doughnut',
@@ -227,13 +109,68 @@ function initializeWaterQualityChart(waterQuality) {
 }
 
 /**
+ * Display noise level with color coding
+ * @param {number} noiseLevel - Noise level in decibels
+ */
+function displayNoiseLevelGauge(noiseLevel) {
+    if (!noiseLevel) return;
+    
+    const noiseLevelGauge = document.getElementById('noiseLevelGauge');
+    const noiseLevelDisplay = document.getElementById('noiseLevelDisplay');
+    
+    let category, color, icon;
+    
+    if (noiseLevel <= 40) {
+        category = 'Quiet';
+        color = 'success';
+        icon = 'volume-down';
+    } else if (noiseLevel <= 55) {
+        category = 'Moderate';
+        color = 'info';
+        icon = 'volume';
+    } else if (noiseLevel <= 70) {
+        category = 'Noisy';
+        color = 'warning';
+        icon = 'volume-up';
+    } else if (noiseLevel <= 85) {
+        category = 'Very Noisy';
+        color = 'danger';
+        icon = 'exclamation-circle';
+    } else {
+        category = 'Harmful';
+        color = 'dark';
+        icon = 'skull';
+    }
+    
+    // Update the value element color
+    if (noiseLevelDisplay) {
+        noiseLevelDisplay.className = `display-4 text-${color}`;
+    }
+    
+    // Update the gauge color
+    if (noiseLevelGauge) {
+        // Remove any existing color classes
+        noiseLevelGauge.classList.remove('bg-success', 'bg-info', 'bg-warning', 'bg-danger', 'bg-dark');
+        // Add the new color class
+        noiseLevelGauge.classList.add(`bg-${color}`);
+    }
+}
+
+/**
  * Initialize the noise level chart (if data available)
  * @param {number} noiseLevel - Noise level in decibels
  */
 function initializeNoiseLevelChart(noiseLevel) {
     if (!noiseLevel) return;
     
-    const ctx = document.getElementById('noiseLevelChart').getContext('2d');
+    // First update the gauge
+    displayNoiseLevelGauge(noiseLevel);
+    
+    // If there's a canvas element, create the chart
+    const chartElement = document.getElementById('noiseLevelChart');
+    if (!chartElement) return;
+    
+    const ctx = chartElement.getContext('2d');
     
     const data = {
         labels: ['Very Low', 'Low', 'Moderate', 'High', 'Very High'],
@@ -306,6 +243,120 @@ function initializeNoiseLevelChart(noiseLevel) {
                     }
                 }
             }
+        }
+    });
+}
+
+/**
+ * Initialize soil pollution radar chart
+ */
+function initializeSoilPollutionChart(soilData) {
+    const ctx = document.getElementById('soilPollutantsChart');
+    if (!ctx) return;
+    
+    new Chart(ctx.getContext('2d'), {
+        type: 'radar',
+        data: {
+            labels: ['Contamination', 'Heavy Metals', 'Pesticides', 'pH Balance'],
+            datasets: [{
+                label: 'Soil Quality Parameters',
+                data: [
+                    soilData.soil_contamination || 0,
+                    soilData.heavy_metals || 0,
+                    soilData.pesticides || 0,
+                    soilData.soil_ph || 0
+                ],
+                backgroundColor: 'rgba(153, 102, 51, 0.2)',
+                borderColor: 'rgba(153, 102, 51, 1)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                r: {
+                    beginAtZero: true,
+                    max: 10
+                }
+            }
+        }
+    });
+}
+
+/**
+ * Initialize light pollution bar chart
+ */
+function initializeLightPollutionChart(lightData) {
+    const ctx = document.getElementById('lightPollutionChart');
+    if (!ctx) return;
+    
+    new Chart(ctx.getContext('2d'), {
+        type: 'bar',
+        data: {
+            labels: ['Light Pollution Index', 'Sky Glow', 'Artificial Brightness'],
+            datasets: [{
+                label: 'Light Pollution Parameters',
+                data: [
+                    lightData.light_pollution || 0,
+                    lightData.sky_glow || 0,
+                    lightData.artificial_brightness || 0
+                ],
+                backgroundColor: [
+                    'rgba(255, 206, 86, 0.5)',
+                    'rgba(255, 159, 64, 0.5)',
+                    'rgba(255, 99, 132, 0.5)'
+                ],
+                borderColor: [
+                    'rgba(255, 206, 86, 1)',
+                    'rgba(255, 159, 64, 1)',
+                    'rgba(255, 99, 132, 1)'
+                ],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+}
+
+/**
+ * Initialize plastic pollution pie chart
+ */
+function initializePlasticPollutionChart(plasticData) {
+    const ctx = document.getElementById('plasticPollutionChart');
+    if (!ctx) return;
+    
+    new Chart(ctx.getContext('2d'), {
+        type: 'pie',
+        data: {
+            labels: ['Plastic Pollution Index', 'Plastic Waste', 'Microplastics'],
+            datasets: [{
+                data: [
+                    plasticData.plastic_pollution || 0,
+                    plasticData.plastic_waste || 0,
+                    (plasticData.microplastics || 0) * 10 // Scale up for better visualization
+                ],
+                backgroundColor: [
+                    'rgba(54, 162, 235, 0.5)',
+                    'rgba(75, 192, 192, 0.5)',
+                    'rgba(153, 102, 255, 0.5)'
+                ],
+                borderColor: [
+                    'rgba(54, 162, 235, 1)',
+                    'rgba(75, 192, 192, 1)',
+                    'rgba(153, 102, 255, 1)'
+                ],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
         }
     });
 }
