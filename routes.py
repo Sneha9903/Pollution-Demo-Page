@@ -85,15 +85,35 @@ def register_routes(app):
                     'data': {
                         'city': pollution_data.city,
                         'country': pollution_data.country,
-                        'aqi': pollution_data.aqi,
-                        'pm25': pollution_data.pm25,
-                        'pm10': pollution_data.pm10,
-                        'o3': pollution_data.o3,
-                        'no2': pollution_data.no2,
-                        'so2': pollution_data.so2,
-                        'co': pollution_data.co,
+                        
+                        # Water pollution data
                         'water_quality': pollution_data.water_quality,
+                        'dissolved_oxygen': pollution_data.dissolved_oxygen,
+                        'ph_level': pollution_data.ph_level,
+                        'turbidity': pollution_data.turbidity,
+                        'water_temperature': pollution_data.water_temperature,
+                        
+                        # Soil pollution data
+                        'soil_contamination': pollution_data.soil_contamination,
+                        'heavy_metals': pollution_data.heavy_metals,
+                        'pesticides': pollution_data.pesticides,
+                        'soil_ph': pollution_data.soil_ph,
+                        
+                        # Noise pollution data
                         'noise_level': pollution_data.noise_level,
+                        'noise_day': pollution_data.noise_day,
+                        'noise_night': pollution_data.noise_night,
+                        
+                        # Light pollution data
+                        'light_pollution': pollution_data.light_pollution,
+                        'sky_glow': pollution_data.sky_glow,
+                        'artificial_brightness': pollution_data.artificial_brightness,
+                        
+                        # Plastic pollution data
+                        'plastic_pollution': pollution_data.plastic_pollution,
+                        'plastic_waste': pollution_data.plastic_waste,
+                        'microplastics': pollution_data.microplastics,
+                        
                         'timestamp': pollution_data.timestamp.isoformat(),
                         'source': pollution_data.source
                     }

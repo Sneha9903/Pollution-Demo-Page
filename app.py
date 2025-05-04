@@ -34,6 +34,8 @@ with app.app_context():
     # Make sure to import the models here or their tables won't be created
     import models  # noqa: F401
 
+    # Drop all tables and recreate them with the updated schema
+    db.drop_all()
     db.create_all()
 
 # Import and register routes

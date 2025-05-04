@@ -91,19 +91,19 @@
         <div class="col-md-12">
             <div class="card mb-4">
                 <div class="card-header">
-                    <h5 class="mb-0">Air Quality Index (AQI)</h5>
+                    <h5 class="mb-0">Water Pollution</h5>
                 </div>
                 <div class="card-body">
                     <div class="row">
                         <div class="col-md-4">
                             <div class="text-center">
-                                <div id="aqiGauge" class="gauge">
+                                <div id="waterQualityGauge" class="gauge">
                                     <div class="gauge-value">
-                                        <h1 id="aqiValue" class="display-4">{{ pollution_data.aqi|default('--') }}</h1>
+                                        <h1 id="waterQualityValue" class="display-4">{{ pollution_data.water_quality|default('--') }}</h1>
                                     </div>
                                 </div>
-                                <div id="aqiCategory" class="mt-2">
-                                    <!-- This will be filled by JavaScript -->
+                                <div id="waterQualityCategory" class="mt-2">
+                                    <span class="badge text-bg-primary">Water Quality Index</span>
                                 </div>
                             </div>
                         </div>
@@ -112,98 +112,31 @@
                                 <table class="table">
                                     <thead>
                                         <tr>
-                                            <th>AQI Range</th>
-                                            <th>Category</th>
-                                            <th>Health Implications</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr class="bg-success text-white">
-                                            <td>0-50</td>
-                                            <td>Good</td>
-                                            <td>Air quality is satisfactory, and air pollution poses little or no risk.</td>
-                                        </tr>
-                                        <tr class="bg-info text-white">
-                                            <td>51-100</td>
-                                            <td>Moderate</td>
-                                            <td>Air quality is acceptable. However, there may be a risk for some people, particularly those who are unusually sensitive to air pollution.</td>
-                                        </tr>
-                                        <tr class="bg-warning text-dark">
-                                            <td>101-150</td>
-                                            <td>Unhealthy for Sensitive Groups</td>
-                                            <td>Members of sensitive groups may experience health effects. The general public is less likely to be affected.</td>
-                                        </tr>
-                                        <tr class="bg-danger text-white">
-                                            <td>151-200</td>
-                                            <td>Unhealthy</td>
-                                            <td>Everyone may begin to experience health effects; members of sensitive groups may experience more serious health effects.</td>
-                                        </tr>
-                                        <tr class="bg-dark text-white">
-                                            <td>201+</td>
-                                            <td>Very Unhealthy/Hazardous</td>
-                                            <td>Health warnings of emergency conditions. The entire population is more likely to be affected.</td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="row mb-4">
-        <div class="col-md-12">
-            <div class="card">
-                <div class="card-header">
-                    <h5 class="mb-0">Air Pollutants</h5>
-                </div>
-                <div class="card-body">
-                    <div class="row">
-                        <div class="col-md-6">
-                            <canvas id="pollutantsChart" width="400" height="300"></canvas>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="table-responsive">
-                                <table class="table">
-                                    <thead>
-                                        <tr>
-                                            <th>Pollutant</th>
+                                            <th>Parameter</th>
                                             <th>Value</th>
                                             <th>Description</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         <tr>
-                                            <td>PM2.5</td>
-                                            <td id="pm25Value">{{ pollution_data.pm25|default('--') }} µg/m³</td>
-                                            <td>Fine particulate matter less than 2.5 micrometers in diameter</td>
+                                            <td>Dissolved Oxygen</td>
+                                            <td id="dissolvedOxygenValue">{{ pollution_data.dissolved_oxygen|default('--') }} mg/L</td>
+                                            <td>Amount of oxygen available to aquatic organisms (healthy range: 6.5-8 mg/L)</td>
                                         </tr>
                                         <tr>
-                                            <td>PM10</td>
-                                            <td id="pm10Value">{{ pollution_data.pm10|default('--') }} µg/m³</td>
-                                            <td>Inhalable particles with diameters of 10 micrometers or smaller</td>
+                                            <td>pH Level</td>
+                                            <td id="phLevelValue">{{ pollution_data.ph_level|default('--') }}</td>
+                                            <td>Acidity or alkalinity of water (healthy range: 6.5-8.5)</td>
                                         </tr>
                                         <tr>
-                                            <td>O₃ (Ozone)</td>
-                                            <td id="o3Value">{{ pollution_data.o3|default('--') }} ppb</td>
-                                            <td>Ground-level ozone is a harmful air pollutant</td>
+                                            <td>Turbidity</td>
+                                            <td id="turbidityValue">{{ pollution_data.turbidity|default('--') }} NTU</td>
+                                            <td>Cloudiness of water from suspended particles (healthy is < 10 NTU)</td>
                                         </tr>
                                         <tr>
-                                            <td>NO₂</td>
-                                            <td id="no2Value">{{ pollution_data.no2|default('--') }} ppb</td>
-                                            <td>Nitrogen dioxide contributes to the formation of smog</td>
-                                        </tr>
-                                        <tr>
-                                            <td>SO₂</td>
-                                            <td id="so2Value">{{ pollution_data.so2|default('--') }} ppb</td>
-                                            <td>Sulfur dioxide is produced from burning fossil fuels</td>
-                                        </tr>
-                                        <tr>
-                                            <td>CO</td>
-                                            <td id="coValue">{{ pollution_data.co|default('--') }} ppm</td>
-                                            <td>Carbon monoxide is an odorless, colorless gas</td>
+                                            <td>Temperature</td>
+                                            <td id="waterTempValue">{{ pollution_data.water_temperature|default('--') }} °C</td>
+                                            <td>Water temperature affects dissolved oxygen levels and aquatic organism metabolism</td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -215,81 +148,210 @@
         </div>
     </div>
 
-    {% if pollution_data.water_quality %}
     <div class="row mb-4">
         <div class="col-md-12">
             <div class="card">
                 <div class="card-header">
-                    <h5 class="mb-0">Water Quality</h5>
+                    <h5 class="mb-0">Soil Pollution</h5>
                 </div>
                 <div class="card-body">
                     <div class="row">
-                        <div class="col-md-6">
-                            <canvas id="waterQualityChart" width="400" height="300"></canvas>
+                        <div class="col-md-5">
+                            <canvas id="soilPollutantsChart" width="400" height="300"></canvas>
                         </div>
-                        <div class="col-md-6">
-                            <p>Water quality index: <span id="waterQualityValue">{{ pollution_data.water_quality }}</span></p>
-                            <p>The water quality index is a composite measure that assesses the overall quality of water based on various parameters including pH, dissolved oxygen, turbidity, and presence of contaminants.</p>
+                        <div class="col-md-7">
+                            <div class="table-responsive">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>Parameter</th>
+                                            <th>Value</th>
+                                            <th>Description</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>Soil Contamination Index</td>
+                                            <td id="soilContaminationValue">{{ pollution_data.soil_contamination|default('--') }}</td>
+                                            <td>Overall index of soil pollution (0-100, lower is better)</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Heavy Metals</td>
+                                            <td id="heavyMetalsValue">{{ pollution_data.heavy_metals|default('--') }} ppm</td>
+                                            <td>Concentration of heavy metals like lead, mercury, and cadmium</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Pesticides</td>
+                                            <td id="pesticidesValue">{{ pollution_data.pesticides|default('--') }} ppm</td>
+                                            <td>Residual pesticide levels in soil</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Soil pH</td>
+                                            <td id="soilPhValue">{{ pollution_data.soil_ph|default('--') }}</td>
+                                            <td>Soil acidity or alkalinity (healthy range: 6.0-7.5)</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
-    {% else %}
+
     <div class="row mb-4">
         <div class="col-md-12">
             <div class="card">
                 <div class="card-header">
-                    <h5 class="mb-0">Water Quality</h5>
+                    <h5 class="mb-0">Noise Pollution</h5>
                 </div>
                 <div class="card-body">
-                    <div class="alert alert-info">
-                        <i class="fas fa-info-circle"></i> Water quality data is not available for this location.
+                    <div class="row">
+                        <div class="col-md-5">
+                            <div class="text-center">
+                                <div id="noiseLevelGauge" class="gauge">
+                                    <div class="gauge-value">
+                                        <h1 id="noiseLevelDisplay" class="display-4">{{ pollution_data.noise_level|default('--') }}</h1>
+                                    </div>
+                                </div>
+                                <div class="mt-2">
+                                    <span class="badge text-bg-warning">dB (A-weighted)</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-7">
+                            <div class="table-responsive">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>Parameter</th>
+                                            <th>Value</th>
+                                            <th>Impact</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>Average Noise Level</td>
+                                            <td id="noiseLevelValue">{{ pollution_data.noise_level|default('--') }} dB</td>
+                                            <td>Overall noise pollution level</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Daytime Noise</td>
+                                            <td id="noiseDayValue">{{ pollution_data.noise_day|default('--') }} dB</td>
+                                            <td>Noise during daytime hours (7am-10pm)</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Nighttime Noise</td>
+                                            <td id="noiseNightValue">{{ pollution_data.noise_night|default('--') }} dB</td>
+                                            <td>Noise during nighttime hours (10pm-7am)</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                <p class="mt-3"><small>Prolonged exposure to noise levels above 85 dB can cause hearing damage. WHO recommends outdoor noise levels below 55 dB during the day and below 40 dB at night.</small></p>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
-    {% endif %}
     
-    {% if pollution_data.noise_level %}
-    <div class="row">
+    <div class="row mb-4">
         <div class="col-md-12">
             <div class="card">
                 <div class="card-header">
-                    <h5 class="mb-0">Noise Pollution</h5>
+                    <h5 class="mb-0">Light Pollution</h5>
                 </div>
                 <div class="card-body">
                     <div class="row">
-                        <div class="col-md-6">
-                            <canvas id="noiseLevelChart" width="400" height="300"></canvas>
+                        <div class="col-md-5">
+                            <canvas id="lightPollutionChart" width="400" height="300"></canvas>
                         </div>
-                        <div class="col-md-6">
-                            <p>Average noise level: <span id="noiseLevelValue">{{ pollution_data.noise_level }}</span> dB</p>
-                            <p>Noise pollution can have significant impacts on human health and wildlife. Prolonged exposure to noise levels above 85 dB can cause hearing damage.</p>
+                        <div class="col-md-7">
+                            <div class="table-responsive">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>Parameter</th>
+                                            <th>Value</th>
+                                            <th>Description</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>Light Pollution Index</td>
+                                            <td id="lightPollutionValue">{{ pollution_data.light_pollution|default('--') }}</td>
+                                            <td>Bortle Scale (1-9, higher values indicate more light pollution)</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Sky Glow</td>
+                                            <td id="skyGlowValue">{{ pollution_data.sky_glow|default('--') }} mcd/m²</td>
+                                            <td>Brightness of the night sky due to artificial light</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Artificial Brightness</td>
+                                            <td id="artificialBrightnessValue">{{ pollution_data.artificial_brightness|default('--') }}%</td>
+                                            <td>Increase above natural night sky brightness</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                <p class="mt-3"><small>Light pollution disrupts ecosystems, affects human health, and obscures our view of the night sky. It can disturb wildlife behavior and migration patterns.</small></p>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
-    {% else %}
+    
     <div class="row">
         <div class="col-md-12">
             <div class="card">
                 <div class="card-header">
-                    <h5 class="mb-0">Noise Pollution</h5>
+                    <h5 class="mb-0">Plastic Pollution</h5>
                 </div>
                 <div class="card-body">
-                    <div class="alert alert-info">
-                        <i class="fas fa-info-circle"></i> Noise pollution data is not available for this location.
+                    <div class="row">
+                        <div class="col-md-5">
+                            <canvas id="plasticPollutionChart" width="400" height="300"></canvas>
+                        </div>
+                        <div class="col-md-7">
+                            <div class="table-responsive">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>Parameter</th>
+                                            <th>Value</th>
+                                            <th>Description</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>Plastic Pollution Index</td>
+                                            <td id="plasticPollutionValue">{{ pollution_data.plastic_pollution|default('--') }}</td>
+                                            <td>Overall plastic pollution score (0-100)</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Plastic Waste</td>
+                                            <td id="plasticWasteValue">{{ pollution_data.plastic_waste|default('--') }} tonnes</td>
+                                            <td>Daily plastic waste produced/collected</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Microplastics</td>
+                                            <td id="microplasticsValue">{{ pollution_data.microplastics|default('--') }} particles/m³</td>
+                                            <td>Concentration of microplastics in water bodies</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                <p class="mt-3"><small>Plastic pollution poses a significant threat to wildlife, ecosystems, and human health. Plastics can take hundreds of years to degrade and release harmful chemicals into the environment.</small></p>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
-    {% endif %}
     
     {% else %}
     <div class="alert alert-info">
@@ -309,17 +371,22 @@
                 
                 <h6>Types of Pollution Monitored:</h6>
                 <ul>
-                    <li><strong>Air Pollution:</strong> Includes measurements of particulate matter (PM2.5, PM10), ground-level ozone (O₃), nitrogen dioxide (NO₂), sulfur dioxide (SO₂), carbon monoxide (CO), and overall Air Quality Index (AQI).</li>
-                    <li><strong>Water Pollution:</strong> Where available, we provide water quality indices for major water bodies near urban centers.</li>
-                    <li><strong>Noise Pollution:</strong> In select cities, we track average noise levels in decibels (dB).</li>
+                    <li><strong>Water Pollution:</strong> We monitor water quality indices, dissolved oxygen levels, pH values, turbidity, and temperature of water bodies near urban centers.</li>
+                    <li><strong>Soil Pollution:</strong> We track soil contamination levels, heavy metals concentration, pesticide residues, and soil pH values.</li>
+                    <li><strong>Noise Pollution:</strong> We measure average, daytime, and nighttime noise levels in decibels (dB).</li>
+                    <li><strong>Light Pollution:</strong> We monitor light pollution using the Bortle scale, sky glow measurements, and artificial brightness levels.</li>
+                    <li><strong>Plastic Pollution:</strong> We track plastic waste generation, microplastics concentration in water, and overall plastic pollution indices.</li>
                 </ul>
                 
                 <h6>Data Sources:</h6>
                 <p>Our pollution data is aggregated from various trusted sources, including:</p>
                 <ul>
-                    <li>World Air Quality Index Project (WAQI)</li>
-                    <li>Government environmental monitoring agencies</li>
-                    <li>OpenAQ</li>
+                    <li>GEMS Water Database (UN Environment Programme)</li>
+                    <li>Global Soil Information System (FAO)</li>
+                    <li>World Health Organization (WHO) Noise Guidelines</li>
+                    <li>Light Pollution Science and Technology Institute</li>
+                    <li>UN Environment Programme's Marine Litter Database</li>
+                    <li>National Environmental Monitoring Agencies</li>
                     <li>Environmental Protection Agency (EPA)</li>
                 </ul>
                 

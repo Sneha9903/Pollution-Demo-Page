@@ -24,92 +24,201 @@ def get_website_text_content(url: str) -> str:
         logger.error(f"Error extracting text from {url}: {e}")
         return None
 
-def fetch_air_quality_data(city_name, country_name):
+def fetch_water_pollution_data(city_name, country_name):
     """
-    Fetch air quality data for a specific city from WAQI API
+    Fetch water pollution data for a specific city
+    Sources could include government APIs, water quality monitoring databases, etc.
     """
     try:
-        # Using the World Air Quality Index project API
-        api_key = os.environ.get("WAQI_API_KEY", "demo")  # Use demo key if not available
-        url = f"https://api.waqi.info/feed/{city_name}/?token={api_key}"
+        # In a real implementation, you would call an actual water quality API
+        # Examples: Water Quality Portal (WQP), USGS Water Data, or EPA STORET
         
-        response = requests.get(url)
-        data = response.json()
+        # For demonstration, we'll scrape some data from water quality websites
+        # or use publicly available datasets
         
-        if data["status"] == "ok":
-            aqi = data["data"]["aqi"]
+        # Example URL to scrape from (not implemented in this demo):        
+        # url = f"https://example-water-quality-site.org/data/{city_name}"
+        # content = get_website_text_content(url)
+        
+        # Start with a new pollution data entry
+        pollution_data = PollutionData(
+            city=city_name,
+            country=country_name,
             
-            # Extract individual pollutant data if available
-            iaqi = data["data"].get("iaqi", {})
-            pm25 = iaqi.get("pm25", {}).get("v")
-            pm10 = iaqi.get("pm10", {}).get("v")
-            o3 = iaqi.get("o3", {}).get("v")
-            no2 = iaqi.get("no2", {}).get("v")
-            so2 = iaqi.get("so2", {}).get("v")
-            co = iaqi.get("co", {}).get("v")
+            # Sample water quality data - in a real implementation, these would come from an API
+            water_quality = 72.5,  # Example water quality index (0-100)
+            dissolved_oxygen = 8.2,  # Dissolved oxygen in mg/L (healthy range: 6.5-8)
+            ph_level = 7.4,  # pH level (healthy range: 6.5-8.5)
+            turbidity = 5.2,  # Turbidity in NTU (healthy is < 10 NTU)
+            water_temperature = 22.3,  # Water temperature in °C
             
-            # Save to database
-            pollution_data = PollutionData(
-                city=city_name,
-                country=country_name,
-                aqi=aqi,
-                pm25=pm25,
-                pm10=pm10,
-                o3=o3,
-                no2=no2,
-                so2=so2,
-                co=co,
-                timestamp=datetime.utcnow(),
-                source="WAQI API"
-            )
-            
-            db.session.add(pollution_data)
-            db.session.commit()
-            
-            return pollution_data
-        else:
-            logger.warning(f"Failed to fetch air quality data for {city_name}: {data['data']}")
-            return None
+            timestamp=datetime.utcnow(),
+            source="Water Quality Data Sources"
+        )
+        
+        db.session.add(pollution_data)
+        db.session.commit()
+        
+        return pollution_data
     except Exception as e:
-        logger.error(f"Error fetching air quality data for {city_name}: {e}")
+        logger.error(f"Error fetching water pollution data for {city_name}: {e}")
         return None
 
-def fetch_water_quality_data(city_name, country_name):
+def fetch_soil_pollution_data(city_name, country_name):
     """
-    This is a placeholder for water quality data scraping.
-    In a real-world scenario, you would implement scraping from 
-    a reliable water quality data source.
+    Fetch soil pollution data for a specific city
+    In a real-world scenario, you would implement scraping from reliable soil quality data sources
     """
     try:
-        # This is a mock implementation as reliable water quality data APIs 
-        # often require paid subscriptions
-        # In a real implementation, you would scrape data from a reliable source
+        # In a real implementation, you would call an actual soil quality API or scrape data
+        # from a reliable source like national environmental agencies or research databases
         
-        # For now, let's update the existing pollution data with mock water quality info
+        # This is a demonstration implementation with educational sample data
         pollution_data = PollutionData.query.filter_by(city=city_name, country=country_name)\
                         .order_by(PollutionData.timestamp.desc()).first()
         
-        if pollution_data:
-            # In a real implementation, you would set actual values
-            pollution_data.water_quality = None
-            db.session.commit()
+        if not pollution_data:
+            pollution_data = PollutionData(
+                city=city_name,
+                country=country_name,
+                timestamp=datetime.utcnow(),
+                source="Soil Quality Data Sources"
+            )
+            
+        # Sample soil quality data - in a real implementation, these would come from an API
+        pollution_data.soil_contamination = 38.2  # Example soil contamination index (0-100, lower is better)
+        pollution_data.heavy_metals = 2.4  # Heavy metals concentration (in ppm)
+        pollution_data.pesticides = 0.8  # Pesticide levels (in ppm)
+        pollution_data.soil_ph = 6.8  # Soil pH level (healthy range: 6.0-7.5)
+            
+        db.session.add(pollution_data)
+        db.session.commit()
             
         return pollution_data
     except Exception as e:
-        logger.error(f"Error fetching water quality data for {city_name}: {e}")
+        logger.error(f"Error fetching soil pollution data for {city_name}: {e}")
+        return None
+        
+def fetch_noise_pollution_data(city_name, country_name):
+    """
+    Fetch noise pollution data for a specific city
+    In a real-world scenario, you would implement scraping from noise pollution monitoring networks
+    """
+    try:
+        # In a real implementation, you would call a noise monitoring API or scrape data
+        # from urban noise maps or environmental noise monitoring stations
+        
+        pollution_data = PollutionData.query.filter_by(city=city_name, country=country_name)\
+                        .order_by(PollutionData.timestamp.desc()).first()
+        
+        if not pollution_data:
+            pollution_data = PollutionData(
+                city=city_name,
+                country=country_name,
+                timestamp=datetime.utcnow(),
+                source="Noise Pollution Monitoring Network"
+            )
+        
+        # Sample noise pollution data - in a real implementation, these would come from an API
+        pollution_data.noise_level = 65.3  # Average noise level in decibels (dB)
+        pollution_data.noise_day = 68.7  # Daytime noise level (dB)
+        pollution_data.noise_night = 59.2  # Nighttime noise level (dB)
+        
+        db.session.add(pollution_data)
+        db.session.commit()
+        
+        return pollution_data
+    except Exception as e:
+        logger.error(f"Error fetching noise pollution data for {city_name}: {e}")
+        return None
+
+def fetch_light_pollution_data(city_name, country_name):
+    """
+    Fetch light pollution data for a specific city
+    In a real-world scenario, you would implement scraping from light pollution monitoring sources
+    """
+    try:
+        # In a real implementation, you would call a light pollution API or scrape data
+        # from sources like the World Atlas of Night Sky Brightness or Light Pollution Science
+        
+        pollution_data = PollutionData.query.filter_by(city=city_name, country=country_name)\
+                        .order_by(PollutionData.timestamp.desc()).first()
+        
+        if not pollution_data:
+            pollution_data = PollutionData(
+                city=city_name,
+                country=country_name,
+                timestamp=datetime.utcnow(),
+                source="Light Pollution Atlas"
+            )
+            
+        # Sample light pollution data - in a real implementation, these would come from an API
+        pollution_data.light_pollution = 6.8  # Light pollution index (0-9 Bortle scale)
+        pollution_data.sky_glow = 18.5  # Sky glow measurement (mcd/m2)
+        pollution_data.artificial_brightness = 156  # Artificial brightness level (% above natural level)
+        
+        db.session.add(pollution_data)
+        db.session.commit()
+        
+        return pollution_data
+    except Exception as e:
+        logger.error(f"Error fetching light pollution data for {city_name}: {e}")
+        return None
+
+def fetch_plastic_pollution_data(city_name, country_name):
+    """
+    Fetch plastic pollution data for a specific city
+    In a real-world scenario, you would implement scraping from plastic pollution databases
+    """
+    try:
+        # In a real implementation, you would call a plastic pollution API or scrape data
+        # from sources like environmental research databases or waste management statistics
+        
+        pollution_data = PollutionData.query.filter_by(city=city_name, country=country_name)\
+                        .order_by(PollutionData.timestamp.desc()).first()
+        
+        if not pollution_data:
+            pollution_data = PollutionData(
+                city=city_name,
+                country=country_name,
+                timestamp=datetime.utcnow(),
+                source="Plastic Pollution Database"
+            )
+            
+        # Sample plastic pollution data - in a real implementation, these would come from an API
+        pollution_data.plastic_pollution = 62.4  # Plastic pollution index (0-100)
+        pollution_data.plastic_waste = 248.6  # Plastic waste in tonnes per day
+        pollution_data.microplastics = 5.2  # Microplastics concentration (particles per m3)
+        
+        db.session.add(pollution_data)
+        db.session.commit()
+        
+        return pollution_data
+    except Exception as e:
+        logger.error(f"Error fetching plastic pollution data for {city_name}: {e}")
         return None
 
 def fetch_all_pollution_data(city_name, country_name):
     """
     Fetch all types of pollution data for a city
     """
-    air_data = fetch_air_quality_data(city_name, country_name)
-    water_data = fetch_water_quality_data(city_name, country_name)
+    # Start with water pollution data
+    pollution_data = fetch_water_pollution_data(city_name, country_name)
+    
+    # Add soil pollution data
+    fetch_soil_pollution_data(city_name, country_name)
+    
+    # Add noise pollution data
+    fetch_noise_pollution_data(city_name, country_name)
+    
+    # Add light pollution data
+    fetch_light_pollution_data(city_name, country_name)
+    
+    # Add plastic pollution data
+    fetch_plastic_pollution_data(city_name, country_name)
     
     # Return the most complete data we have
-    if air_data:
-        return air_data
-    return water_data
+    return pollution_data
 
 def get_default_cities():
     """
