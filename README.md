@@ -1,8 +1,10 @@
 # Nature Tracker 🌍 
 
-Nature Tracker is a full-stack web dashboard that monitors and visualizes environmental health metrics for cities worldwide. It tracks five key types of pollution: Water, Soil, Noise, Light, and Plastic. 
+Nature Tracker is a full-stack web dashboard that monitors and visualizes environmental health metrics for cities worldwide. It tracks five key types of pollution: Water, Soil, and Plastic. 
 
 This project demonstrates how to build a dynamic API, manage a database, and translate complex data into easy-to-read, interactive charts.
+
+**Live Frontend:** [Pollution Demo Page](https://radiant-tapioca-6b0438.netlify.app/)
 
 ## ✨ Features
 * **Interactive Data Visualization:** Uses Chart.js to display data through custom gauges, doughnut charts, radar charts, and bar graphs.
